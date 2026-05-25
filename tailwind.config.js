@@ -1,0 +1,83 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './src/pages/**/*.{js,jsx}',
+    './src/components/**/*.{js,jsx}',
+    './src/app/**/*.{js,jsx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        red: {
+          50: '#fef2f2',
+          100: '#fee2e2',
+          200: '#fecaca',
+          300: '#fca5a5',
+          400: '#f87171',
+          500: '#ef4444',
+          600: '#dc2626',
+          700: '#b91c1c',
+          800: '#991b1b',
+          900: '#7f1d1d',
+          950: '#450a0a',
+        },
+        black: {
+          50: '#f6f6f6',
+          100: '#e7e7e7',
+          200: '#d1d1d1',
+          300: '#b0b0b0',
+          400: '#888888',
+          500: '#6d6d6d',
+          600: '#5d5d5d',
+          700: '#4f4f4f',
+          800: '#454545',
+          900: '#111111',
+          950: '#0a0a0a',
+        },
+        primary: {
+          50: '#f5ffe9',
+          100: '#e6ffd0',
+          200: '#cfff9f',
+          300: '#b3ff63',
+          400: '#8DFF2F',
+          500: '#74D61C',
+          600: '#00C853',
+          700: '#27921c',
+          800: '#236f1e',
+          900: '#205d1f',
+          950: '#0b3308',
+        },
+        gold: {
+          50: '#f5ffe9',
+          100: '#e6ffd0',
+          200: '#cfff9f',
+          300: '#b3ff63',
+          400: '#8DFF2F',
+          500: '#74D61C',
+          600: '#00C853',
+          700: '#27921c',
+          800: '#236f1e',
+          900: '#205d1f',
+        },
+        navy: {
+          800: '#18181b',
+          900: '#09090b',
+          950: '#050505',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'Aptos', '"Helvetica Neue"', 'Arial', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Poppins', 'Inter', 'Aptos', '"Helvetica Neue"', 'Arial', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      backgroundImage: {
+        'hero-pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
+      },
+      boxShadow: {
+        gold: '0 0 0 1px rgba(141,255,47,0.36), 0 10px 30px rgba(141,255,47,0.18)',
+        card: '0 10px 30px rgba(0,0,0,0.06)',
+        'card-hover': '0 18px 48px rgba(0,0,0,0.1)',
+      },
+    },
+  },
+  plugins: [],
+};
