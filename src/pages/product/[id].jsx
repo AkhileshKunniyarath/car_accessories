@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import Image from 'next/image';
 import axios from 'axios';
 import { ShoppingCart, MessageCircle, Tag, Package, Plus, Minus, Heart, ChevronRight, Shield, RotateCcw } from 'lucide-react';
 import { getSettingsFromDb } from '@/lib/getSettings';
@@ -130,8 +131,15 @@ export default function ProductPage() {
           <div>
             <div className="relative bg-gray-50 overflow-hidden" style={{ aspectRatio: '1/1' }}>
               {currentImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={currentImage.url} alt={product.name} className="w-full h-full object-cover" />
+                <Image
+                  src={currentImage.url}
+                  alt={product.name}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                  priority
+                  unoptimized={/^https?:\/\//i.test(currentImage.url)}
+                />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <svg className="w-24 h-24 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,8 +161,17 @@ export default function ProductPage() {
                     onClick={() => setSelectedImage(i)}
                     className={`flex-shrink-0 w-16 h-16 overflow-hidden border-2 rounded-md transition-colors ${selectedImage === i ? 'border-[#8DFF2F]' : 'border-transparent hover:border-gray-300'}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img.url} alt="" className="w-full h-full object-cover" />
+                    <div className="relative w-full h-full">
+                      <Image
+                        src={img.url}
+                        alt=""
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                        loading="lazy"
+                        unoptimized={/^https?:\/\//i.test(img.url)}
+                      />
+                    </div>
                   </button>
                 ))}
               </div>

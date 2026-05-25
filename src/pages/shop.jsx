@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import axios from 'axios';
+import Image from 'next/image';
 import { Check, SlidersHorizontal, X, ChevronDown, Search, Sparkles } from 'lucide-react';
 import { getSettingsFromDb } from '@/lib/getSettings';
 import Navbar from '@/components/Navbar';
@@ -94,11 +95,13 @@ export default function ShopPage() {
       <Navbar />
 
       <div className="relative overflow-hidden bg-[#111111] px-4 pb-10 pt-7 sm:pb-14 sm:pt-11">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/shop-collection-banner.png"
           alt="Premium car accessories collection"
-          className="absolute inset-0 w-full h-full object-cover"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/95 via-[#111111]/78 to-[#111111]/38" />
         <div className="absolute inset-0 surface-grid opacity-15" />
@@ -283,7 +286,10 @@ function InfoPill({ label, value }) {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
-  return { props: { initialSettings } };
+  return {
+    props: { initialSettings },
+    revalidate: 300,
+  };
 }

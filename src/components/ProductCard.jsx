@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Heart, MessageCircle, ShoppingCart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
@@ -38,6 +39,10 @@ export default function ProductCard({ product }) {
     window.open(whatsappHref, '_blank', 'noopener,noreferrer');
   };
 
+  const imageSrc = product.primary_image_url || '/images/product-fallback-accessories.png';
+  // External URLs (S3/CDN) need unoptimized flag; local /uploads paths go through Next.js optimizer
+  const isExternal = /^https?:\/\//i.test(imageSrc);
+
   return (
     <motion.article
       whileHover={{ y: -6 }}
@@ -46,21 +51,15 @@ export default function ProductCard({ product }) {
     >
       <div className="relative aspect-square bg-[#F5F7F8] overflow-hidden">
         <Link href={`/product/${product.id}`} className="block h-full w-full" aria-label={product.name}>
-          {product.primary_image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.primary_image_url}
-              alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src="/images/product-fallback-accessories.png"
-              alt="Premium car accessories"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          )}
+          <Image
+            src={imageSrc}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+            unoptimized={isExternal}
+          />
         </Link>
 
         <div className="absolute inset-x-0 top-0 p-2 sm:p-3 flex items-start justify-between gap-2">

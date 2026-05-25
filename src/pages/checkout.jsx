@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Car, FileText, MapPin, MessageCircle, Phone, ShoppingBag, User } from 'lucide-react';
 import { getSettingsFromDb } from '@/lib/getSettings';
 import Navbar from '@/components/Navbar';
@@ -236,10 +237,17 @@ export default function CheckoutPage() {
                     : item.price;
                   return (
                     <div key={item.id} className="flex gap-3">
-                      <div className="w-12 h-12 flex-shrink-0 bg-[#F5F7F8] border border-[#E5E7EB] rounded overflow-hidden">
+                      <div className="w-12 h-12 flex-shrink-0 bg-[#F5F7F8] border border-[#E5E7EB] rounded overflow-hidden relative">
                         {item.primary_image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.primary_image_url} alt={item.name} className="w-full h-full object-cover" />
+                          <Image
+                            src={item.primary_image_url}
+                            alt={item.name}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                            loading="lazy"
+                            unoptimized={/^https?:\/\//i.test(item.primary_image_url)}
+                          />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-zinc-600">
                             <ShoppingBag className="w-5 h-5" />
@@ -302,7 +310,7 @@ function Input({ icon: Icon, label, value, placeholder, onChange, error, inputMo
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
-  return { props: { initialSettings } };
+  return { props: { initialSettings }, revalidate: 300 };
 }

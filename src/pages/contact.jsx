@@ -64,8 +64,8 @@ function Info({ icon: Icon, label, value }) {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
   const cmsContent = parseCmsContent(initialSettings);
-  return { props: { initialSettings, cmsContent } };
+  return { props: { initialSettings, cmsContent }, revalidate: 300 };
 }

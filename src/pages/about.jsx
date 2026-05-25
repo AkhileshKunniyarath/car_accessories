@@ -1,4 +1,5 @@
 import { BadgeCheck, Camera, MessageCircle, Shield, Sparkles, Wrench } from 'lucide-react';
+import Image from 'next/image';
 import { getSettingsFromDb } from '@/lib/getSettings';
 import { parseCmsContent } from '@/lib/cms';
 import Navbar from '@/components/Navbar';
@@ -25,11 +26,13 @@ export default function AboutPage({ cmsContent }) {
               <p className="mt-4 sm:mt-6 text-zinc-600 leading-7 sm:leading-8">{cms.description}</p>
             </div>
             <div className="relative rounded-2xl min-h-[260px] sm:min-h-96 border border-white brand-glow overflow-hidden bg-[#111111]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/about-studio-accessories.png"
                 alt="Premium car accessories display in a detailing studio"
-                className="absolute inset-0 w-full h-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+                priority
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-white/10" />
             </div>
@@ -76,8 +79,11 @@ export default function AboutPage({ cmsContent }) {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
   const cmsContent = parseCmsContent(initialSettings);
-  return { props: { initialSettings, cmsContent } };
+  return {
+    props: { initialSettings, cmsContent },
+    revalidate: 300,
+  };
 }

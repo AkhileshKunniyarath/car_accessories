@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Heart, ShoppingCart, Trash2 } from 'lucide-react';
 import { getSettingsFromDb } from '@/lib/getSettings';
 import Navbar from '@/components/Navbar';
@@ -50,8 +51,15 @@ export default function WishlistPage() {
                 <div key={product.id} className="border border-gray-100 hover:border-gold-200 transition-colors flex flex-col">
                   <Link href={`/product/${product.id}`} className="relative overflow-hidden bg-gray-50 block" style={{ aspectRatio: '1/1' }}>
                     {product.primary_image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={product.primary_image_url} alt={product.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                      <Image
+                        src={product.primary_image_url}
+                        alt={product.name}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                        unoptimized={/^https?:\/\//i.test(product.primary_image_url)}
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-200">
                         <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,7 +118,7 @@ export default function WishlistPage() {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
-  return { props: { initialSettings } };
+  return { props: { initialSettings }, revalidate: 300 };
 }

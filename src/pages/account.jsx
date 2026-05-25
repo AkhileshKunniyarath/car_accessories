@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { User, Heart, ShoppingBag, MessageCircle, Edit2, Save, X, Package, ChevronRight, Shield } from 'lucide-react';
 import { getSettingsFromDb } from '@/lib/getSettings';
 import Navbar from '@/components/Navbar';
@@ -166,10 +167,17 @@ export default function AccountPage() {
                   const dp = product.discount_percent > 0 ? product.price * (1 - product.discount_percent / 100) : product.price;
                   return (
                     <div key={product.id} className="flex items-center gap-4 border border-gray-100 p-4 hover:border-gold-200 transition-colors">
-                      <div className="w-14 h-14 flex-shrink-0 bg-gray-50 overflow-hidden">
+                      <div className="w-14 h-14 flex-shrink-0 bg-gray-50 overflow-hidden relative">
                         {product.primary_image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={product.primary_image_url} alt={product.name} className="w-full h-full object-cover" />
+                          <Image
+                            src={product.primary_image_url}
+                            alt={product.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                            loading="lazy"
+                            unoptimized={/^https?:\/\//i.test(product.primary_image_url)}
+                          />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-200"><Package className="w-5 h-5" /></div>
                         )}
@@ -251,7 +259,7 @@ export default function AccountPage() {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
-  return { props: { initialSettings } };
+  return { props: { initialSettings }, revalidate: 300 };
 }

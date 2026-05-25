@@ -2,17 +2,55 @@
 const path = require('path');
 
 const nextConfig = {
+  // Let Next.js optimize images (WebP/AVIF conversion, responsive srcsets, lazy loading)
   images: {
-    unoptimized: true,
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
+    // Allow external image domains (S3/Garage uploads)
+    remotePatterns: [
+      { protocol: 'https', hostname: '**' },
+      { protocol: 'http', hostname: '**' },
+    ],
   },
   poweredByHeader: false,
-  // Prevent browser caching of pages during development
+  // Proper cache headers: long-lived for static assets, no-store only for HTML pages
   async headers() {
     return [
+      // Static Next.js build assets — cache forever (they have content hashes)
       {
-        source: '/(.*)',
+        source: '/_next/static/(.*)',
         headers: [
-          { key: 'Cache-Control', value: 'no-store, must-revalidate' },
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      // Public images — cache for 7 days
+      {
+        source: '/images/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
+        ],
+      },
+      // Uploaded product images — cache for 30 days
+      {
+        source: '/uploads/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' },
+        ],
+      },
+      // API routes — no cache
+      {
+        source: '/api/(.*)',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+      // HTML pages — revalidate on each visit but serve stale while revalidating
+      {
+        source: '/((?!_next/static|_next/image|images|uploads|api).*)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
         ],
       },
     ];

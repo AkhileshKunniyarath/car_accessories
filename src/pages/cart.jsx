@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ShoppingCart, MessageCircle } from 'lucide-react';
 import { getSettingsFromDb } from '@/lib/getSettings';
 import Navbar from '@/components/Navbar';
@@ -49,10 +50,17 @@ export default function CartPage() {
                 : item.price;
               return (
                 <div key={item.id} className="flex gap-3 sm:gap-4 border border-[#E5E7EB] bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 hover:border-[#8DFF2F] transition-colors">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-gray-50 overflow-hidden">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-gray-50 overflow-hidden relative">
                     {item.primary_image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.primary_image_url} alt={item.name} className="w-full h-full object-cover" />
+                      <Image
+                        src={item.primary_image_url}
+                        alt={item.name}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                        loading="lazy"
+                        unoptimized={/^https?:\/\//i.test(item.primary_image_url)}
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-200">
                         <ShoppingBag className="w-8 h-8" />
@@ -130,7 +138,7 @@ export default function CartPage() {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
-  return { props: { initialSettings } };
+  return { props: { initialSettings }, revalidate: 300 };
 }

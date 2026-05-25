@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import axios from 'axios';
 import {
   ArrowRight, BadgeCheck, CheckCircle2, ChevronLeft, ChevronRight,
@@ -128,11 +129,13 @@ export default function HomePage({ cmsContent }) {
 function HeroSection({ hero }) {
   return (
     <section className="relative min-h-[300px] overflow-hidden bg-[#111111] text-white sm:min-h-[560px] md:min-h-[calc(100vh-116px)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src="/images/hero-car-real.png"
         alt="Premium car with automotive accessories"
-        className="absolute inset-0 h-full w-full object-cover object-[58%_center] opacity-90 sm:object-[62%_center] md:object-center md:opacity-100"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[58%_center] opacity-90 sm:object-[62%_center] md:object-center md:opacity-100"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/98 via-[#111111]/78 to-[#111111]/38 md:from-[#111111]/92 md:via-[#111111]/62 md:to-[#111111]/18" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/90 via-[#111111]/32 to-[#111111]/10 md:from-[#111111]/72 md:via-transparent md:to-[#111111]/18" />
@@ -178,11 +181,13 @@ function StoryIntro({ whatsappHref, story }) {
           </a>
         </div>
         <div className="relative min-h-[260px] sm:min-h-96 rounded-2xl sm:rounded-[32px] border border-white brand-glow overflow-hidden reveal-copy bg-[#111111]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/home-interior-accessories.png"
             alt="Premium car interior with fitted accessories"
-            className="absolute inset-0 w-full h-full object-cover"
+            fill
+            sizes="(max-width: 1024px) 100vw, 55vw"
+            className="object-cover"
+            loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-white/15" />
           <div className="absolute top-4 right-4 sm:top-6 sm:right-6 glass p-3 sm:p-4 max-w-[190px] sm:max-w-[220px]">
@@ -275,16 +280,18 @@ function CategoryShowcase({ categories, section, trackRef }) {
               const imageUrl = typeof category === 'string' ? null : category.image_url;
               const displayIndex = (index % categories.length) + 1;
               return (
-                <Link
+                  <Link
                   key={`${name}-${index}`}
                   href={`/shop?search=${encodeURIComponent(name)}`}
                   className="group relative w-72 h-72 flex-shrink-0 rounded-[28px] bg-[#111111] border border-[#E5E7EB] overflow-hidden p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:border-[#8DFF2F] hover:shadow-card-hover"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={imageUrl || getCategoryImage(name)}
                     alt={`${name} category`}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    fill
+                    sizes="288px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-[#111111]/88 via-[#111111]/35 to-transparent" />
                   <span className="relative text-6xl font-display font-bold text-white/18">{String(displayIndex).padStart(2, '0')}</span>
@@ -368,11 +375,13 @@ function ScrollStory({ storyRef, items, label }) {
         <div className="relative lg:sticky lg:top-24 h-[320px] sm:h-[420px] lg:h-[560px] rounded-2xl sm:rounded-[32px] bg-gradient-to-br from-white/12 to-white/5 border border-white/10 overflow-hidden">
           <div className="absolute inset-0 surface-grid opacity-20" />
           <div className="relative h-full flex items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/images/story-protect-interior.png"
               alt="Protected premium car interior with fitted accessories"
-              className="absolute inset-0 h-full w-full object-cover"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+              loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/72 via-[#111111]/20 to-transparent" />
           </div>
@@ -582,8 +591,12 @@ function SkeletonCard() {
   );
 }
 
-export async function getServerSideProps() {
+export async function getStaticProps() {
   const initialSettings = await getSettingsFromDb();
   const cmsContent = parseCmsContent(initialSettings);
-  return { props: { initialSettings, cmsContent } };
+  return {
+    props: { initialSettings, cmsContent },
+    // Regenerate at most once every 5 minutes
+    revalidate: 300,
+  };
 }
